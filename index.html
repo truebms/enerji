@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enerji İzleme SCADA Çözümleri</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --text-color: #f8fafc;
+            --accent-color: #38bdf8;
+            --secondary-color: #94a3b8;
+            --card-bg: #1e293b;
+            --gradient-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --success-color: #22c55e;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+            /* Prevent scrolling */
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Logo Styling */
+        .logo-container {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-container img {
+            height: 40px;
+            display: block;
+        }
+
+        /* Slide Container */
+        .slides-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Individual Slide */
+        .slide {
+            height: 100vh;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+            background: var(--gradient-bg);
+            position: relative;
+            overflow-y: auto;
+        }
+
+        /* Content Styling */
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            line-height: 1.1;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        p {
+            font-size: 1.25rem;
+            color: var(--secondary-color);
+            max-width: 900px;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        /* Feature Lists */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1100px;
+            width: 100%;
+            margin-top: 2rem;
+            flex-shrink: 0;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease;
+            text-align: left;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+        }
+
+        .feature-card h3 {
+            color: var(--text-color);
+            margin-bottom: 0.75rem;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .feature-card p {
+            font-size: 1rem;
+            margin-bottom: 0;
+            color: #cbd5e1;
+        }
+
+        /* --- VISUAL MOCKUPS --- */
+
+        /* Mockup Container */
+        .mockup-container {
+            margin-top: 1rem;
+            background: #fff;
+            border-radius: 8px;
+            padding: 1rem;
+            width: 90%;
+            max-width: 1000px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            overflow: visible;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            color: #333;
+            text-align: left;
+            border: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .mockup-header {
+            width: 100%;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1rem;
+            color: #475569;
+        }
+
+        /* Table Style Mockup */
+        .mockup-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .mockup-table th {
+            background-color: #f1f5f9;
+            color: #64748b;
+            text-align: left;
+            padding: 0.75rem;
+            font-weight: 600;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .mockup-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+            color: #334155;
+        }
+
+        .mockup-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Gateway Status Mockup */
+        .gateway-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        .gateway-item {
+            border: 1px solid #e2e8f0;
+            padding: 1rem;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8fafc;
+        }
+
+        .status-dot {
+            height: 10px;
+            width: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        .status-online {
+            background-color: var(--success-color);
+            box-shadow: 0 0 5px var(--success-color);
+        }
+
+        .status-offline {
+            background-color: var(--danger-color);
+        }
+
+        /* Extensive Widget Mockup */
+        .extensive-widget-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .data-card {
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .data-label {
+            font-size: 0.75rem;
+            color: var(--secondary-color);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .data-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            font-family: monospace;
+        }
+
+        .data-unit {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 0.25rem;
+        }
+
+        /* Hierarchy Enhanced */
+        .hierarchy {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 3rem;
+        }
+
+        .node-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .node-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(56, 189, 248, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-color);
+            font-size: 2rem;
+            border: 2px solid var(--accent-color);
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+
+        .node-label {
+            font-weight: 600;
+            color: var(--text-color);
+            font-size: 1.1rem;
+        }
+
+        .arrow {
+            font-size: 2rem;
+            color: var(--secondary-color);
+        }
+
+        /* Navigation Controls */
+        .controls {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+            z-index: 100;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 1rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:hover {
+            background: var(--accent-color);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 5px;
+            background: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s ease;
+            z-index: 100;
+        }
+
+        /* Slide Indicator */
+        .slide-number {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            color: var(--secondary-color);
+            font-family: monospace;
+            font-size: 1.2rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            h2 {
+                font-size: 2rem;
+            }
+
+            p {
+                font-size: 1.1rem;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .slide {
+                padding: 5rem 1rem 2rem 1rem;
+                justify-content: flex-start;
+            }
+
+            .hierarchy {
+                gap: 1rem;
+            }
+
+            .node-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+
+            .mockup-container {
+                width: 100%;
+                padding: 0.5rem;
+            }
+
+            .controls {
+                bottom: 1rem;
+                right: 1rem;
+            }
+
+            .logo-container {
+                top: 1rem;
+                left: 1rem;
+            }
+
+            .logo-container img {
+                height: 30px;
+            }
+
+            .extensive-widget-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .extensive-widget-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .gateway-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .arrow {
+                transform: rotate(90deg);
+                margin: 0.5rem 0;
+            }
+
+            .hierarchy {
+                flex-direction: column;
+            }
+
+            .mockup-table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .slide-number {
+                bottom: 1rem;
+                left: 1rem;
+                font-size: 0.9rem;
+            }
+
+            /* Adjust large visual on slide 1 */
+            .slide img[alt="Logo"] {
+                height: 80px !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Logo -->
+    <div class="logo-container">
+        <!-- Assuming logo.png is in the same directory -->
+        <img src="logo.png" alt="Company Logo"
+            onerror="this.style.display='none'; document.getElementById('logo-placeholder').style.display='block';">
+        <div id="logo-placeholder" style="display:none; color: #333; font-weight:bold;">LOGO</div>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="slide-number" id="slideNumber">1 / 6</div>
+
+    <div class="slides-container" id="slidesContainer">
+
+        <!-- Slide 1: Welcome -->
+        <section class="slide">
+            <div style="margin-bottom: 2rem;">
+                <img src="logo.png" style="height: 120px; width: auto;" alt="Logo" onerror="this.style.display='none';">
+            </div>
+            <h1>Enerji İzleme & SCADA</h1>
+            <p style="font-size: 1.8rem;">Endüstriyel Verimlilik ve Akıllı Yönetim Platformu</p>
+            <p>Marka Bağımsız • Esnek Entegrasyon • Kapsamlı Raporlama</p>
+
+            <!-- Abstract Visual -->
+            <div style="margin-top: 3rem; width: 300px; height: 100px; position: relative;">
+                <div
+                    style="position: absolute; width: 100%; height: 2px; background: var(--accent-color); top: 50%; animation: pulse 2s infinite;">
+                </div>
+                <div
+                    style="position: absolute; width: 2px; height: 50px; background: var(--accent-color); left: 20%; top: 25%; animation: heightChange 1.5s infinite;">
+                </div>
+                <div
+                    style="position: absolute; width: 2px; height: 30px; background: var(--accent-color); left: 50%; top: 35%; animation: heightChange 2s infinite;">
+                </div>
+                <div
+                    style="position: absolute; width: 2px; height: 70px; background: var(--accent-color); left: 80%; top: 15%; animation: heightChange 1.2s infinite;">
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; opacity: 0.7; font-size: 0.9rem;">
+                Devam etmek için Yön Tuşları veya Tıklayın
+            </div>
+        </section>
+
+        <!-- Slide 1.5: Platform Intro -->
+        <section class="slide">
+            <h2>Enerji Takip Platformu Nedir?</h2>
+            <p style="max-width: 1100px; margin-bottom: 2.5rem;">
+                İşletmenizin enerji altyapısını dijitalleştiren, marka bağımsız ve ölçeklenebilir profesyonel bir IoT
+                çözümüdür.<br>
+                Karmaşık enerji verilerini anlamlı içgörülere dönüştürerek, hem operasyonel verimliliği artırır hem de
+                enerji maliyetlerinizi düşürür.
+            </p>
+
+            <div class="feature-grid" style="margin-top: 1rem; max-width: 1200px;">
+
+
+                <div class="feature-card"
+                    style="text-align: center; display: flex; flex-direction: column; align-items: center; padding: 1.5rem;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">⚡</div>
+                    <h3 style="justify-content: center; color: var(--accent-color);">Gerçek Zamanlı</h3>
+                    <p style="font-size: 0.95rem;">
+                        Saha cihazlarından (analizör, sayaç, röle) saniyelik veri toplama. Voltaj, akım, güç ve enerji
+                        parametrelerini en düşük gecikme ile anlık görselleştirme.
+                    </p>
+                </div>
+
+                <div class="feature-card"
+                    style="text-align: center; display: flex; flex-direction: column; align-items: center; padding: 1.5rem;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">📊</div>
+                    <h3 style="justify-content: center; color: var(--accent-color);">Gelişmiş Raporlama</h3>
+                    <p style="font-size: 0.95rem;">
+                        Günlük, aylık ve yıllık tüketim raporları. Ölçüm Tipi bazında analizler ve fatura kontrolü ile
+                        tüketimleriniz üzerinde tam hakimiyet.
+                    </p>
+                </div>
+
+                <div class="feature-card"
+                    style="text-align: center; display: flex; flex-direction: column; align-items: center; padding: 1.5rem;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">💾</div>
+                    <h3 style="justify-content: center; color: var(--accent-color);">Dijital Bellek</h3>
+                    <p style="font-size: 0.95rem;">
+                        Verileriniz güvenli sunucularda süresiz olarak saklanır. Geçmişe dönük arıza incelemeleri ve
+                        performans analizleri için verilerinize dilediğiniz an ulaşın.
+                    </p>
+                </div>
+                <div class="feature-card"
+                    style="text-align: center; display: flex; flex-direction: column; align-items: center; padding: 1.5rem;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">☁️</div>
+                    <h3 style="justify-content: center; color: var(--accent-color);">Uzaktan Erişim</h3>
+                    <p style="font-size: 0.95rem;">
+                        Tesis içindeki aynı ağa bağlı bulunan tüm cihazlardan; Cep telefonu, tablet
+                        veya bilgisayarınızdan 7/24 kesintisiz izleme ve enerji takip imkanı.
+                    </p>
+                </div>
+
+            </div>
+
+            <div
+                style="margin-top: 3rem; padding: 1.5rem; border: 1px dashed rgba(56, 189, 248, 0.3); border-radius: 1rem; background: rgba(15, 23, 42, 0.4); max-width: 900px;">
+                <p style="margin: 0; font-size: 1.1rem; color: #cbd5e1; font-style: italic;">
+                    <span style="font-size: 1.5rem; margin-right: 0.5rem;">🎯</span>
+                    "Sadece bir izleme yazılımı değil, işletmenizin enerji IQ'sunu yükselten stratejik bir karar destek
+                    sistemidir."
+                </p>
+            </div>
+        </section>
+
+        <!-- Slide 2: Universal Compatibility -->
+        <section class="slide">
+            <h2>Evrensel Donanım Uyumluluğu</h2>
+            <p>Mevcut altyapınızı koruyarak, Modbus TCP destekli tüm Gateway ve Analizörler ile %100 entegrasyon
+                sağlayın.</p>
+
+
+
+
+            <div class="feature-grid" style="margin-bottom: 2rem;">
+                <div class="feature-card">
+                    <h3>✅ Modbus TCP Protokolü</h3>
+                    <p>Endüstri standardı protokol desteği ile tüm modern gateway cihazlarıyla kesintisiz iletişim.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>✅ Marka Bağımsız</h3>
+                    <p>Schneider, Siemens, Entes veya diğerleri... Marka ayrımı yapmaksızın tüm analizörlerden veri
+                        toplama yeteneği.</p>
+                </div>
+            </div>
+
+            <!-- GATEWAY LIST VISUAL -->
+            <div class="mockup-container">
+                <div class="mockup-header">
+                    <span>Gateway Bağlantı Durumları</span>
+                    <span style="font-size: 0.8rem; color: var(--success-color);">● Sistem Online (5/6 Gateway)</span>
+                </div>
+                <div class="gateway-grid">
+                    <div class="gateway-item">
+                        <div>
+                            <strong>192.168.1.10</strong><br>
+                            <small style="color: #64748b;">Port: 502</small>
+                        </div>
+                        <span class="status-dot status-online"></span>
+                    </div>
+                    <div class="gateway-item">
+                        <div>
+                            <strong>192.168.1.11</strong><br>
+                            <small style="color: #64748b;">Port: 502</small>
+                        </div>
+                        <span class="status-dot status-online"></span>
+                    </div>
+                    <div class="gateway-item">
+                        <div>
+                            <strong>192.168.1.12</strong><br>
+                            <small style="color: #64748b;">Port: 502</small>
+                        </div>
+                        <span class="status-dot status-online"></span>
+                    </div>
+                    <div class="gateway-item">
+                        <div>
+                            <strong>192.168.1.13</strong><br>
+                            <small style="color: #64748b;">Port: 502</small>
+                        </div>
+                        <span class="status-dot status-offline"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: Reporting & Monitoring -->
+        <section class="slide">
+            <h2>Detaylı Tüketim Raporlaması</h2>
+            <p>Aktif, Endüktif ve Kapasitif tüketimleri raporlayın.</p>
+
+            <!-- REPORT TABLE VISUAL -->
+            <div class="mockup-container" style="max-width: 900px;">
+                <div class="mockup-header">
+                    <span>Tüm Sistem Tüketim Raporu (Şubat 2026 )</span>
+                    <button
+                        style="background: #ef4444; border:none; color:white; padding: 6px 14px; border-radius: 4px; font-size: 0.8rem; cursor:pointer;">Excel
+                        / PDF İndir</button>
+                </div>
+                <table class="mockup-table">
+                    <thead>
+                        <tr>
+                            <th>Cihaz Adı</th>
+                            <th>Bölge</th>
+                            <th>Aktif (kWh)</th>
+                            <th>Endüktif (kVArh)</th>
+                            <th>Kapasitif (kVArh)</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>TR-1 Ana Giriş</td>
+                            <td>Fabrika-1</td>
+                            <td>24,500.80</td>
+                            <td>1,240.50</td>
+                            <td>450.20</td>
+
+                        </tr>
+                        <tr>
+                            <td>Kompresör Grubu</td>
+                            <td>Fabrika-1</td>
+                            <td>8,230.15</td>
+                            <td>2,100.20</td>
+                            <td>120.00</td>
+
+                        </tr>
+                        <tr>
+                            <td>Ofis Blokları</td>
+                            <td>Yönetim</td>
+                            <td>1,850.00</td>
+                            <td>145.80</td>
+                            <td>85.40</td>
+
+                        </tr>
+                        <tr>
+                            <td>Dış Aydınlatma</td>
+                            <td>Saha</td>
+                            <td>420.40</td>
+                            <td>12.10</td>
+                            <td>5.50</td>
+
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="feature-grid" style="margin-top: 2rem;">
+                <div class="feature-card">
+                    <h3>📊 İlk/Son Endeks Analizi</h3>
+                    <p>Seçilen tarih aralığındaki sayaç farklarını hesaplayarak net tüketimi sunar.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Slide 4: System Architecture -->
+        <section class="slide">
+            <h2>Ölçeklenebilir Topoloji</h2>
+            <p>Bölge > İşletme > Analizör hiyerarşisi ile binlerce noktayı tek merkezden yönetin.</p>
+
+            <div class="hierarchy">
+                <div class="node-group">
+                    <div class="node-icon">🌍</div>
+                    <div class="node-label">Bölgeler</div>
+                    <small style="color: var(--secondary-color);">Coğrafi Lokasyonlar</small>
+                </div>
+                <div class="arrow">→</div>
+                <div class="node-group">
+                    <div class="node-icon">🏭</div>
+                    <div class="node-label">İşletmeler</div>
+                    <small style="color: var(--secondary-color);">Fabrikalar / Tesisler</small>
+                </div>
+                <div class="arrow">→</div>
+                <div class="node-group">
+                    <div class="node-icon">⚡</div>
+                    <div class="node-label">Cihazlar</div>
+                    <small style="color: var(--secondary-color);">Sınırsız Analizör</small>
+                </div>
+            </div>
+
+            <p
+                style="margin-top: 3rem; font-size: 1.1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem;">
+                Çoklu işletme desteği sayesinde farklı lokasyonlardaki tesislerinizi tek bir SCADA arayüzünden
+                izleyebilirsiniz.
+            </p>
+        </section>
+
+        <!-- Slide 5: Customization -->
+        <section class="slide">
+            <h2>Canlı İzleme Paneli</h2>
+            <p>Kritik Enerji Parametrelerinin Anlık Takibi ve Görselleştirilmesi</p>
+
+            <!-- LIVE WIDGET VISUAL (EXTENDED) -->
+            <div
+                style="background: rgba(255,255,255,0.03); padding: 1.5rem; border-radius: 1rem; width: 95%; max-width: 1200px; margin-top: 1rem; border: 1px solid rgba(255,255,255,0.05);">
+                <div class="extensive-widget-grid">
+                    <!-- Voltages -->
+                    <div class="data-card">
+                        <div class="data-label">Voltaj L1-N</div>
+                        <div class="data-value" id="val-v1">220.4</div>
+                        <div class="data-unit">V</div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-label">Voltaj L2-N</div>
+                        <div class="data-value" id="val-v2">219.8</div>
+                        <div class="data-unit">V</div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-label">Voltaj L3-N</div>
+                        <div class="data-value" id="val-v3">220.1</div>
+                        <div class="data-unit">V</div>
+                    </div>
+                    <!-- Currents -->
+                    <div class="data-card">
+                        <div class="data-label">Akım L1</div>
+                        <div class="data-value" id="val-c1">45.2</div>
+                        <div class="data-unit">A</div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-label">Akım L2</div>
+                        <div class="data-value" id="val-c2">44.8</div>
+                        <div class="data-unit">A</div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-label">Akım L3</div>
+                        <div class="data-value" id="val-c3">46.1</div>
+                        <div class="data-unit">A</div>
+                    </div>
+                    <!-- Powers -->
+                    <div class="data-card">
+                        <div class="data-label">Aktif Güç (P)</div>
+                        <div class="data-value" id="val-pt">29.8</div>
+                        <div class="data-unit">kW</div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-label">Reaktif Güç (Q)</div>
+                        <div class="data-value" id="val-qt">4.2</div>
+                        <div class="data-unit">kVAr</div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-label">Görünür Güç (S)</div>
+                        <div class="data-value" id="val-st">30.1</div>
+                        <div class="data-unit">kVA</div>
+                    </div>
+                    <!-- Energy & Grid -->
+                    <div class="data-card">
+                        <div class="data-label">Frekans</div>
+                        <div class="data-value" id="val-hz">50.02</div>
+                        <div class="data-unit">Hz</div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-label">Güç Faktörü</div>
+                        <div class="data-value" id="val-pf">0.98</div>
+                        <div class="data-unit">cosφ</div>
+                    </div>
+                    <div class="data-card" style="grid-column: span 1; border-color: var(--accent-color);">
+                        <div class="data-label" style="color:var(--accent-color);">Toplam Import</div>
+                        <div class="data-value" id="val-kwh">14582.4</div>
+                        <div class="data-unit">kWh</div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-label">Endüktif Top.</div>
+                        <div class="data-value" id="val-kvarh-i">850.2</div>
+                        <div class="data-unit">kVArh</div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-label">Kapasitif Top.</div>
+                        <div class="data-value" id="val-kvarh-c">240.5</div>
+                        <div class="data-unit">kVArh</div>
+                    </div>
+
+                </div>
+                <div style="margin-top: 1rem; color: var(--success-color); font-size: 0.8rem; text-align: right;">
+                    ● Veri Akışı Normal - Son Güncelleme: Anlık
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 6: Summary -->
+        <section class="slide" style="justify-content: flex-start; padding-top: 4rem;">
+            <h2>Neden Bu Sistemi Tercih Etmelisiniz?</h2>
+            <p style="margin-bottom: 1rem;">Tüm özellikler, avantajlar ve kazanımlar tek bakışta.</p>
+
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; max-width: 1200px; width: 95%; text-align: left; flex-shrink: 0;">
+
+                <!-- Column 1: Features -->
+                <div
+                    style="background: var(--card-bg); border-radius: 1rem; padding: 1.5rem; border: 1px solid rgba(255,255,255,0.05);">
+                    <h3 style="color: var(--accent-color); margin-bottom: 1rem; font-size: 1.2rem;">⚙️ Temel Özellikler
+                    </h3>
+                    <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ Modbus TCP üzerinden anlık veri toplama</li>
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ Tüm gateway ve analizör markalarıyla uyum</li>
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ Kullanıcı tanımlı register haritası desteği
+                        </li>
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ Bölge → İşletme → Cihaz hiyerarşik yapısı</li>
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ İşletme başına sınırsız analizör tanımlama
+                        </li>
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ Canlı dashboard ile anlık izleme</li>
+                    </ul>
+                </div>
+
+                <!-- Column 2: Reports -->
+                <div
+                    style="background: var(--card-bg); border-radius: 1rem; padding: 1.5rem; border: 1px solid rgba(255,255,255,0.05);">
+                    <h3 style="color: var(--accent-color); margin-bottom: 1rem; font-size: 1.2rem;">📊 Raporlama &
+                        Analiz</h3>
+                    <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ İlk Endeks / Son Endeks tüketim raporu</li>
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ Anlık tüm değerlerin takibi</li>
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ Aylık kWh / kVArh tüketim raporlaması</li>
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ PDF ve Excel formatında dışa aktarım</li>
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ Geçmiş verilere anında erişim</li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: Advantages -->
+                <div
+                    style="background: var(--card-bg); border-radius: 1rem; padding: 1.5rem; border: 1px solid rgba(255,255,255,0.05);">
+                    <h3 style="color: var(--accent-color); margin-bottom: 1rem; font-size: 1.2rem;">🚀 Avantajlar</h3>
+                    <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ Mevcut donanımı değiştirmeden entegrasyon</li>
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ Enerji maliyetlerinde somut tasarruf</li>
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ Ölçeklenebilir: küçük tesisten fabrikaya</li>
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ Marka bağımsız donanım seçme özgürlüğü</li>
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ Kullanıcı dostu, modern arayüz</li>
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ Veriye dayalı karar alma imkanı</li>
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ Hızlı ve kolay kurulum</li>
+                        <li style="color: #cbd5e1; font-size: 0.95rem;">✅ Yerli yazılım desteği</li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Slide 7: Conclusion -->
+        <section class="slide final-slide" style="position: relative;">
+            <div class="network-bg"></div>
+
+            <div class="content-wrapper">
+                <h1 class="main-slogan">Enerjinizi Yönetin,<br>Geleceğe Yatırım Yapın.</h1>
+                <p class="sub-slogan">Görünmeyen Kaçakları Kazanca Dönüştürün.</p>
+                <p class="sub-slogan">İzleyebildiğiniz kadar yönetebilirsiniz.</p>
+
+                <div class="flow-visual">
+                    <div class="flow-item">⚡ Analizör</div>
+                    <div class="flow-arrow fa-right">➜</div>
+                    <div class="flow-item">📡 Gateway</div>
+                    <div class="flow-arrow fa-right">➜</div>
+                    <div class="flow-item">💻 SCADA</div>
+                    <div class="flow-arrow fa-right">➜</div>
+                    <div class="flow-item">💰 Kazanç</div>
+                </div>
+
+                <div class="contact-info" style="margin-top: 2rem;">
+                    <div style="margin-bottom: 2rem;">
+                        <img src="logo.png" style="height: 80px; width: auto;" alt="Logo"
+                            onerror="this.style.display='none';">
+                    </div>
+                    <button class="btn-primary" onclick="goToSlide(0)">Başa Dön</button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="prevSlide()">&#8592;</button>
+        <button class="btn" onclick="nextSlide()">&#8594;</button>
+    </div>
+
+    <style>
+        @keyframes pulse {
+            0% {
+                transform: scaleX(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scaleX(1.5);
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: scaleX(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes heightChange {
+            0% {
+                height: 20px;
+            }
+
+            50% {
+                height: 60px;
+            }
+
+            100% {
+                height: 20px;
+            }
+        }
+
+        /* Final Slide Animations */
+        .final-slide {
+            overflow: hidden;
+            justify-content: center;
+        }
+
+        .network-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.15;
+            background-image:
+                radial-gradient(#38bdf8 1px, transparent 1px),
+                radial-gradient(#38bdf8 1px, transparent 1px);
+            background-size: 50px 50px;
+            background-position: 0 0, 25px 25px;
+            animation: moveGrid 20s linear infinite;
+        }
+
+        @keyframes moveGrid {
+            0% {
+                transform: translateY(0);
+            }
+
+            100% {
+                transform: translateY(50px);
+            }
+        }
+
+        .content-wrapper {
+            z-index: 2;
+            position: relative;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 3rem;
+            border-radius: 2rem;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 50px rgba(56, 189, 248, 0.1);
+        }
+
+        .main-slogan {
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #fff, #38bdf8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .sub-slogan {
+            font-size: 1.5rem;
+            color: #94a3b8;
+            margin-bottom: 3rem;
+            font-weight: 300;
+        }
+
+        .flow-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .flow-item {
+            background: #1e293b;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            font-weight: bold;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            min-width: 140px;
+            position: relative;
+            transition: transform 0.3s;
+        }
+
+        .flow-item:hover {
+            transform: scale(1.05);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+        }
+
+        .flow-arrow {
+            color: var(--accent-color);
+            font-size: 1.5rem;
+            animation: arrowPulse 1.5s infinite;
+        }
+
+        @keyframes arrowPulse {
+
+            0%,
+            100% {
+                opacity: 0.3;
+                transform: translateX(0);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translateX(5px);
+            }
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 2rem;
+            cursor: pointer;
+            box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.4);
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px -5px rgba(37, 99, 235, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .main-slogan {
+                font-size: 2rem;
+            }
+
+            .sub-slogan {
+                font-size: 1rem;
+            }
+
+            .content-wrapper {
+                padding: 1.5rem;
+                width: 95%;
+            }
+
+            .flow-visual {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+                animation: arrowPulseDown 1.5s infinite;
+            }
+
+            @keyframes arrowPulseDown {
+
+                0%,
+                100% {
+                    opacity: 0.3;
+                    transform: rotate(90deg) translateY(0);
+                }
+
+                50% {
+                    opacity: 1;
+                    transform: rotate(90deg) translateY(5px);
+                }
+            }
+        }
+    </style>
+
+    <script>
+        let currentSlide = 0;
+        const container = document.getElementById('slidesContainer');
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const slideNumber = document.getElementById('slideNumber');
+        const totalSlides = slides.length;
+
+        function updateSlide() {
+            container.style.transform = `translateY(-${currentSlide * 100}vh)`;
+
+            // Update Progress Bar
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Update Slide Number
+            slideNumber.innerText = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateSlide();
+        }
+
+        // Live Data Simulation (Expanded)
+        function updateLiveData() {
+            // Helper for randomness
+            const rand = (base, variance) => (base + (Math.random() * variance * 2 - variance)).toFixed(1);
+            const rand2 = (base, variance) => (base + (Math.random() * variance * 2 - variance)).toFixed(2);
+
+            // Voltages
+            const vBase = 220;
+            const v1 = document.getElementById('val-v1'); if (v1) v1.innerText = rand(vBase, 2);
+            const v2 = document.getElementById('val-v2'); if (v2) v2.innerText = rand(vBase, 2);
+            const v3 = document.getElementById('val-v3'); if (v3) v3.innerText = rand(vBase, 2);
+
+            // Currents
+            const cBase = 45;
+            const c1 = document.getElementById('val-c1'); if (c1) c1.innerText = rand(cBase, 1.5);
+            const c2 = document.getElementById('val-c2'); if (c2) c2.innerText = rand(cBase, 1.5);
+            const c3 = document.getElementById('val-c3'); if (c3) c3.innerText = rand(cBase, 1.5);
+
+            // Powers
+            document.getElementById('val-pt').innerText = rand(30, 0.5); // kW
+            document.getElementById('val-qt').innerText = rand(4, 0.2);  // kVAr
+            document.getElementById('val-st').innerText = rand(30.5, 0.5); // kVA
+
+            // Grid
+            document.getElementById('val-hz').innerText = rand2(50, 0.05);
+            document.getElementById('val-pf').innerText = (0.95 + Math.random() * 0.04).toFixed(3);
+
+            // Energy (Incremental)
+            let kwh = parseFloat(document.getElementById('val-kwh').innerText);
+            document.getElementById('val-kwh').innerText = (kwh + 0.005).toFixed(1);
+
+            let kvarhI = parseFloat(document.getElementById('val-kvarh-i').innerText);
+            document.getElementById('val-kvarh-i').innerText = (kvarhI + 0.001).toFixed(1);
+
+            let kvarhC = parseFloat(document.getElementById('val-kvarh-c').innerText);
+            document.getElementById('val-kvarh-c').innerText = (kvarhC + 0.0005).toFixed(1);
+
+        }
+
+        setInterval(updateLiveData, 1500); // Update every 1.5s
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        // Touch Navigation
+        let touchStartY = 0;
+        document.addEventListener('touchstart', e => {
+            touchStartY = e.touches[0].clientY;
+        });
+
+        document.addEventListener('touchend', e => {
+            const touchEndY = e.changedTouches[0].clientY;
+            if (touchStartY - touchEndY > 50) {
+                nextSlide();
+            } else if (touchEndY - touchStartY > 50) {
+                prevSlide();
+            }
+        });
+
+        // Initialize
+        updateSlide();
+    </script>
+</body>
+
+</html>
